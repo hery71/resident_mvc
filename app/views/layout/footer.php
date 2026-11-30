@@ -1,9 +1,19 @@
     <?php require_once __DIR__ . '/printButton.php'; ?>
+    <?php if (!empty($showDeveloperFooter)): ?>
+    <footer class="bg-light text-center mt-5 py-3 border-top">
+        <div class="d-flex flex-column align-items-center px-3" style="gap:8px;">
+            <small class="text-muted">Développé par <strong>NORBERT DEV</strong> · <?= date('Y') ?></small>
+            <img src="/assets/images/norbert-dev.png" alt="Norbert Dev" width="180" height="60" style="max-width:100%;height:auto;">
+            <small class="text-muted">Ver. <?= e(APP_VERSION) ?></small>
+        </div>
+    </footer>
+    <?php else: ?>
     <footer class="bg-light text-center mt-5 py-3">
         <small class="text-muted">
             © <?= date('Y') ?> – CFSM v1.7.<?= APP_VERSION_DATE ."(" .APP_VERSION .")" ?>
         </small>
     </footer>
+    <?php endif; ?>
     <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js"></script>

@@ -91,6 +91,14 @@ if ($messageCake != 'Non Commande') {
                      <?= $birthday['Tel3']? $birthday['Tel3'] . ' <a class="btn btn-secondary btn-sm py-0 px-2" href="/birthday/telByDefaultCreate?idBirthday='.$idBirthday.'&id='.$birthday['id_resident'].'&tel=3&year='.$annee.'&month='.$mois.'&day='.$jour.'">Defaut</a>' : 'NC' ?>  
                 <?php endif ?>
         </p>
+        <?php
+        (static function (array $resident, string $token): void {
+            $id_resident = (int)$resident['id_resident'];
+            $callNumbers = CallLogModel::phoneNumbers($resident);
+            $callLogs = (new CallLogModel())->getByResident($id_resident);
+            require __DIR__ . '/failed_calls.php';
+        })($birthday, $token);
+        ?>
         <?php $callNumbers = CallLogModel::phoneNumbers($birthday); ?>
         <button type="button" class="btn btn-info mt-2 mb-2" data-toggle="modal" data-target="#birthdayCallModal"
                 >Appel</button>

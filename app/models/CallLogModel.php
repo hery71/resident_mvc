@@ -3,6 +3,16 @@ require_once dirname(__DIR__, 2) . '/app/config/db.php';
 
 class CallLogModel
 {
+    public const FAILED_STATES = ['Sans réponse', 'Numéro non attribué', 'Messagerie vocale', 'Numéro erroné'];
+    public function getByResident(int $id): array {
+        $stmt = $GLOBALS['pdo']->prepare('SELECT l.date_appel, l.Etat, l.numero, u.Login AS user_name FROM appel_log_tbl l JOIN anniversaire_tbl a ON a.id = l.id_anniversaire LEFT JOIN users u ON u.Id = l.id_user WHERE a.id_resident = :event_resident AND l.enabled = 1 UNION ALL SELECT l.date_appel, l.Etat, l.numero, u.Login AS user_name FROM resident_failed_call_tbl l LEFT JOIN users u ON u.Id = l.id_user WHERE l.id_resident = :resident ORDER BY date_appel DESC');
+        $stmt->execute(['event_resident' => $id, 'resident' => $id]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+    public function insertFailed(array $data): void {
+        $stmt = $GLOBALS['pdo']->prepare('INSERT INTO resident_failed_call_tbl (id_resident, id_user, date_appel, Etat, numero) VALUES (:resident, :user, :date_appel, :etat, :numero)');
+        $stmt->execute($data);
+    }
     public static function phoneNumbers(array $resident): array
     {
         $numbers = [];

@@ -33,9 +33,35 @@ class BirthdayController
         $model = new ResidentModel();
         $resident = $model->findById($id_resident);
 
+        if (!$resident) { http_response_code(404); exit('Résident introuvable.'); }
+        $callLogs = (new CallLogModel())->getByResident($id_resident);
+        $callNumbers = CallLogModel::phoneNumbers($resident);
         require __DIR__ . '/../views/birthday/create.php';
     }
     //************************************************************************************************** */
+    public function saveFailedCall(): void {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        $respond = static function ($status, $message, $log = null) {
+            http_response_code($status);
+            echo json_encode(['message' => $message, 'log' => $log], JSON_UNESCAPED_UNICODE);
+        };
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') { header('Allow: POST'); $respond(405, 'Méthode non autorisée.'); return; }
+        $userId = (int)($_SESSION['user']['id'] ?? 0);
+        if (!$userId) { $respond(401, 'Veuillez vous reconnecter.'); return; }
+        $token = $_POST['token'] ?? '';
+        if (!is_string($token) || !Auth::checkToken($token)) { $respond(403, 'Session expirée. Conservez votre saisie avant de recharger la page.'); return; }
+        $id = filter_var($_POST['id_resident'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $resident = $id ? (new ResidentModel())->findById($id) : false;
+        if (!$resident) { $respond(404, 'Résident introuvable.'); return; }
+        $state = $_POST['etat'] ?? ''; $number = $_POST['numero'] ?? '';
+        if (!is_string($state) || !in_array($state, CallLogModel::FAILED_STATES, true) || !is_string($number) || !in_array($number, CallLogModel::phoneNumbers($resident), true) || strlen($number) > 255) { $respond(422, 'Choisissez un numéro et un motif valides.'); return; }
+        $date = (new DateTimeImmutable('now', new DateTimeZone('America/Halifax')))->format('Y-m-d H:i:s');
+        try {
+            (new CallLogModel())->insertFailed(['resident' => $id, 'user' => $userId, 'date_appel' => $date, 'etat' => $state, 'numero' => $number]);
+            $respond(201, 'Appel non abouti enregistré.', ['date_appel' => $date, 'user_name' => $_SESSION['user']['login'] ?? (string)$userId, 'numero' => $number, 'Etat' => $state]);
+        } catch (PDOException $e) { error_log($e->getMessage()); $respond(500, 'Impossible d’enregistrer l’appel. Veuillez réessayer.'); }
+    }
     public function saveCall(): void
     {
         header('Content-Type: application/json; charset=utf-8');

@@ -1,6 +1,16 @@
-<?php $title = 'Connexion'; $hideNavigation = true; ?>
+<?php
+$title = 'Connexion';
+$hideNavigation = true;
+$showDeveloperFooter = true;
+$custom_style = <<<'CSS'
+html { min-height: 100%; }
+body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.login-content { flex: 1 0 auto; padding-bottom: 2rem; }
+body > footer { flex-shrink: 0; margin-top: auto !important; }
+CSS;
+?>
 <?php require __DIR__ . '/../layout/header.php'; ?>
-<div class="container mt-5">
+<div class="container mt-5 login-content">
     <div class="row justify-content-center">
         <div class="col-md-4">
             <h4 class="text-center mb-3">

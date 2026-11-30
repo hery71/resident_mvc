@@ -59,6 +59,7 @@
     </div>
 </div>
 
+<?php require __DIR__ . '/failed_calls.php'; ?>
 <!-- ================= INFOS FÊTE ================= -->
 <div class="card mb-4 shadow-sm">
     <div class="card-body">
