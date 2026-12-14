@@ -270,6 +270,8 @@ body.resident-nav-layout.resident-nav-collapsed { padding-left: 76px; }
                     </a>
                     <div class="dropdown-menu">
                         <a class="dropdown-item" href="/parametres/">Paramètres</a>
+                        <a class="dropdown-item" href="/parametres/ocr">Reconnaissance de texte (OCR)</a>
+                        <a class="dropdown-item" href="/parametres/OCRGD">OCR par zones (GD)</a>
                         <a class="dropdown-item" href="/parametres/import">Importer les menus réguliers</a>
                         <a class="dropdown-item" href="/parametres/importSpecial">Importer les menus spéciaux</a>
                         <a class="dropdown-item" href="/parametres/seasonMenu">Menus par saison</a>

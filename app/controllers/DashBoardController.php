@@ -95,6 +95,18 @@ class DashBoardController extends Controller
         $birthdayModel = new BirthdayModel($pdo);
         $upcomingBirthdays = $birthdayModel->getFirstWeekBirthday((int)$target->format('m'));
         $anniversaires = $birthdayModel->getByMonthAndYear($month, $year);
+        $currentBirthdayDate = new DateTimeImmutable('now', new DateTimeZone('America/Halifax'));
+        $currentBirthdayMonth = (int)$currentBirthdayDate->format('m');
+        $currentBirthdayYear = (int)$currentBirthdayDate->format('Y');
+        $currentMonthBirthdays = $birthdayModel->getByMonthAndYear($currentBirthdayMonth, $currentBirthdayYear);
+        $untreatedBirthdays = [];
+        foreach ($currentMonthBirthdays as $birthdayRow) {
+            $requisitionDate = trim((string)($birthdayRow['date_fete'] ?? ''));
+            if ($requisitionDate === '' || substr($requisitionDate, 0, 10) === '0000-00-00') {
+                $untreatedBirthdays[(int)$birthdayRow['id']] = $birthdayRow;
+            }
+        }
+        $untreatedBirthdays = array_values($untreatedBirthdays);
         //-----------------------------
         $userId = $_SESSION['user_id'];
         $model = new DashBoardModel($pdo); // ou ton model existant

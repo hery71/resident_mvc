@@ -1,4 +1,4 @@
-<?php $title = 'Liste résidents'; ?>
+<?php $title = 'Liste résidents (' . (int)$total . ')'; ?>
 <?php require __DIR__ . '/../layout/header.php'; ?>
 
 <div class="container mt-4">

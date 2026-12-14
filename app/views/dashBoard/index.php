@@ -296,21 +296,22 @@ CSS;
                     <div class="d-flex justify-content-end mt-3">
                         <a href="/birthday/" class="btn btn-secondary">Voir</a>
                     </div>
-                    <p class="font-weight-bold">Anniversaire du mois de <?=  e(frenchMonthName((int)$month)) ?> NON edite:</p>
-                    <?php if (!empty($anniversaires)): ?>
+                    <p class="font-weight-bold mt-3 text-danger">Anniversaires non traités — <?= e(frenchMonthName($currentBirthdayMonth)) ?> <?= (int)$currentBirthdayYear ?> <span class="badge badge-danger"><?= count($untreatedBirthdays) ?></span></p>
+                    <p class="text-danger small">Sans date de réquisition.</p>
+                    <?php if ($untreatedBirthdays): ?>
                         <div class="tile-content">
-                            <?php foreach ($anniversaires as $a): ?>
-                                 <?php if (!$a['fete_id']): ?>
-                                    <?= e($a['Prenom']) ?>
-                                    <?= e($a['Nom']) ?>
-                                    (<?= e($a['date_naissance']) ?>)<br>
-                                <?php endif; ?>
+                            <?php foreach ($untreatedBirthdays as $a): ?>
+                                <div class="mb-2">
+                                    <?= e($a['Prenom']) ?> <?= e($a['Nom']) ?> (<?= sprintf('%02d/%02d', (int)$a['jour'], $currentBirthdayMonth) ?>)
+                                    <?php $treatUrl = !empty($a['fete_id'])
+                                        ? '/birthday/edit?' . http_build_query(['idBirthday' => (int)$a['fete_id'], 'jour' => (int)$a['jour'], 'mois' => $currentBirthdayMonth, 'annee' => $currentBirthdayYear])
+                                        : '/birthday/create?' . http_build_query(['id_resident' => (int)$a['id'], 'jour' => (int)$a['jour'], 'mois' => $currentBirthdayMonth, 'annee' => $currentBirthdayYear]); ?>
+                                    <a class="btn btn-sm btn-outline-primary ml-1" href="<?= e($treatUrl) ?>">Traiter</a>
+                                </div>
                             <?php endforeach; ?>
                         </div>
                     <?php else: ?>
-                        <div class="text-left mt-4">
-                            Aucun anniversaire non édité ce mois-ci
-                        </div>
+                        <p>Aucun anniversaire non traité ce mois-ci.</p>
                     <?php endif; ?>
                     <?php $nextMonth = (new DateTime($xdate))->modify('+1 month')->format('F Y'); ?>
                     <p class="font-weight-bold">Anniversaire au debut du mois prochain(<?= e($nextMonth) ?>):</p>

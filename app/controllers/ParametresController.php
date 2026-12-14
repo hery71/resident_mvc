@@ -2,6 +2,64 @@
 
 class ParametresController
 {
+    public function OCRGD(): void
+    {
+        if (!Auth::check()) { header('Location: /auth/login'); return; }
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            header('Content-Type: application/json; charset=utf-8');
+            if (!is_string($_POST['token'] ?? null) || !Auth::checkToken($_POST['token'])) {
+                http_response_code(403); echo json_encode(['error' => 'Session expirée. Conservez votre travail avant de recharger.']); return;
+            }
+            try {
+                @set_time_limit(600);
+                $zones = is_string($_POST['zones'] ?? null) ? json_decode($_POST['zones'], true) : null;
+                $language = is_string($_POST['language'] ?? null) ? $_POST['language'] : '';
+                $result = (new OcrService())->extractZones(is_array($_FILES['document'] ?? null) ? $_FILES['document'] : [], $language, $zones);
+                echo json_encode(['meals' => $result], JSON_UNESCAPED_UNICODE);
+            } catch (RuntimeException $e) { http_response_code(400); echo json_encode(['error' => $e->getMessage()]); }
+            return;
+        }
+        $token = $_SESSION['token'] ?? Auth::generateToken();
+        $gdAvailable = extension_loaded('gd');
+        require __DIR__ . '/../views/parametres/ocrgd.php';
+    }
+    public function ocrSeparate(): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        if (!Auth::check()) { http_response_code(401); echo json_encode(['error' => 'Session expirée.']); return; }
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['error' => 'Méthode non autorisée.']); return; }
+        if (!is_string($_POST['token'] ?? null) || !Auth::checkToken($_POST['token'])) {
+            http_response_code(403); echo json_encode(['error' => 'Session expirée. Copiez votre travail avant de recharger la page.']); return;
+        }
+        $result = [];
+        foreach (['breakfast', 'lunch', 'dessert_lunch', 'dinner', 'dessert_dinner'] as $meal) {
+            $value = $_POST[$meal] ?? null;
+            if (!is_string($value) || strlen($value) > 100000) { http_response_code(400); echo json_encode(['error' => 'Texte invalide ou trop long.']); return; }
+            $separated = preg_replace('/([^\s;])[\x20\t]*(?=\p{Lu})/u', '$1;', $value);
+            if ($separated === null) { http_response_code(400); echo json_encode(['error' => 'Encodage du texte invalide.']); return; }
+            $result[$meal] = $separated;
+        }
+        echo json_encode(['meals' => $result], JSON_UNESCAPED_UNICODE);
+    }
+    public function ocr(): void
+    {
+        if (!Auth::check()) { header('Location: /auth/login'); return; }
+        $error = ''; $text = ''; $language = 'fra+eng';
+        $service = new OcrService();
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (!is_string($_POST['token'] ?? null) || !Auth::checkToken($_POST['token'])) {
+                http_response_code(403); echo 'Session expirée. Rechargez la page.'; return;
+            }
+            $language = is_string($_POST['language'] ?? null) ? $_POST['language'] : '';
+            try {
+                @set_time_limit(600);
+                $text = $service->extract(is_array($_FILES['document'] ?? null) ? $_FILES['document'] : [], $language);
+            } catch (RuntimeException $exception) { $error = $exception->getMessage(); }
+        }
+        $status = $service->status();
+        $token = $_SESSION['token'] ?? Auth::generateToken();
+        require __DIR__ . '/../views/parametres/ocr.php';
+    }
     public function index()
     {
 
